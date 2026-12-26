@@ -174,7 +174,7 @@ def test_assign(tmp_dir: TmpDir, scm: Git, name: str):
     assert len(assignments) == 2
 
 
-def test_assign_skip_registration(tmp_dir: TmpDir, artifact: str):
+def test_assign_skip_registration(tmp_dir: TmpDir, artifact: str, scm: Git):
     stage = "staging"
     with pytest.raises(WrongArgs):
         gto.api.assign(
@@ -189,6 +189,10 @@ def test_assign_skip_registration(tmp_dir: TmpDir, artifact: str):
     assignments = gto.api.find_versions_in_stage(tmp_dir, artifact, stage)
     assert len(assignments) == 1
     assert not SemVer.is_valid(assignments[0].version)
+    assert show(tmp_dir)[artifact]["stage"][stage] == scm.get_rev()
+    shortened = show(tmp_dir, truncate_hexsha=True)[artifact]
+    assert shortened["version"] is None
+    assert shortened["stage"][stage] == scm.get_rev()[:7]
 
 
 def test_assign_force_is_needed(tmp_dir: TmpDir, artifact: str):

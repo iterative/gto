@@ -487,6 +487,17 @@ def test_show_json_empty(empty_git_repo: str):
     _check_successful_cmd("show", ["-r", empty_git_repo, "--json"], "{}\n")
 
 
+def test_show_plain_preserves_registered_version(repo_with_commit: str):
+    version = "v0.100.0"
+    args = ["-r", repo_with_commit, "model"]
+    _check_successful_cmd("register", [*args, "--version", version], None)
+    _check_successful_cmd("assign", [*args, "--stage", "prod"], None)
+
+    result = Runner().invoke(["show", "-r", repo_with_commit, "--plain"])
+    assert result.exit_code == 0, result.output
+    assert result.stdout.splitlines()[-1].split() == ["model", version, version]
+
+
 def test_show_ref_flag_not_applicable(repo_with_commit: str):
     _check_successful_cmd("register", ["-r", repo_with_commit, "m5"], None)
     _check_failing_cmd(

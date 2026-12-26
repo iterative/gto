@@ -318,22 +318,19 @@ def _show_registry(
 ):
     """Show current registry state"""
 
-    def format_hexsha(hexsha):
-        return hexsha[:7] if truncate_hexsha else hexsha
-
     with GitRegistry.from_url(repo) as reg:
         stages = list(reg.get_stages())
         models_state = {
             o.artifact: {
-                "version": format_hexsha(
-                    o.get_latest_version(registered_only=True).version
-                )
-                if o.get_latest_version(registered_only=True)
+                "version": latest.version
+                if (latest := o.get_latest_version(registered_only=True))
                 else None,
                 "stage": {
                     name: ", ".join(
                         [
-                            format_hexsha(s.version)
+                            s.commit_hexsha[:7]
+                            if truncate_hexsha and s.version == s.commit_hexsha
+                            else s.version
                             for s in o.get_vstages(
                                 registered_only=registered_only,
                                 assignments_per_version=assignments_per_version,
